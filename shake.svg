@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 210">
+<defs>
+ <linearGradient id="glass" x2="1" y2=".22"><stop stop-color="#fffcf1"/><stop offset=".45" stop-color="#ffece9"/><stop offset=".84" stop-color="#ffc6c8"/><stop offset="1" stop-color="#fff7f1"/></linearGradient>
+ <linearGradient id="milk" x2=".9" y2=".4"><stop stop-color="#ffb3bc"/><stop offset=".46" stop-color="#ff96a5"/><stop offset="1" stop-color="#ee6883"/></linearGradient>
+ <linearGradient id="berry" x2=".8" y2=".6"><stop stop-color="#ff827e"/><stop offset="1" stop-color="#eb3855"/></linearGradient>
+ <g id="fruit">
+ <path d="M0 4C-14 -7 -31 5 -24 23S-4 51 2 49 27 26 26 15Q25 -4 0 4Z" fill="url(#berry)" stroke="#c3384e" stroke-width="2.2"/>
+ <path d="M-2 5Q-4 -4 -17 -7L-10 3Q-19 4 -23 10L-6 8L-8 17L2 8Q11 16 15 15L9 6L21 5Q15 -3 6 1L10 -12Q0 -8 -2 5" fill="#53885c" stroke="#336549" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M-16 17l1 3m7 4 1 3m9-10 -1 3m12 1 -1 3m-11 7 -1 3m7 -6 -1 2" fill="none" stroke="#ffe4a9" stroke-linecap="round" stroke-width="3"/>
+ </g>
+</defs>
+<ellipse cx="102" cy="185" rx="74" ry="10" fill="#e9878b" opacity=".23"/>
+<g fill="#fffdf2"><path d="M32 38Q33 51 45 52Q33 53 32 66Q30 53 19 52Q31 51 32 38M172 79Q173 87 181 88Q173 89 172 98Q171 89 163 88Q171 87 172 79"/><circle cx="151" cy="35" r="4"/><circle cx="28" cy="120" r="4"/></g>
+<g transform="rotate(7 100 116)">
+ <path d="M92 84L113 18H154" stroke="#923b50" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+ <path d="M92 84L113 18H154" stroke="#fc6675" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+ <path d="M96 71L113 18H154" stroke="#fff5e7" stroke-width="10" stroke-dasharray="9 10" fill="none"/>
+ <path d="M47 65Q47 47 99 47T151 65L137 170Q135 184 99 184T61 170Z" fill="url(#glass)" stroke="#993d54" stroke-width="3"/>
+ <path d="M53 80Q74 74 90 79T145 79L132 166Q127 177 99 177T66 166Z" fill="url(#milk)"/>
+ <ellipse cx="99" cy="78" rx="46" ry="12" fill="#ffe9df"/>
+ <path d="M55 76Q63 60 80 68Q95 51 110 64Q130 58 144 76Q127 88 100 86T55 76" fill="#ffbcc5"/>
+ <path d="M94 73L101 52" stroke="#a54b58" stroke-width="13"/><path d="M94 73L101 52" stroke="#fc6976" stroke-width="9"/>
+ <path d="M47 65C46 86 150 86 151 65" fill="none" stroke="#a64a57" stroke-width="2.6"/>
+ <path d="M58 89l8 61M69 158l1 3" fill="none" stroke="#fff" stroke-width="5.5" opacity=".62" stroke-linecap="round"/>
+ <g fill="#b63258" opacity=".55"><circle cx="83" cy="99" r="2"/><circle cx="122" cy="108" r="1.7"/><circle cx="108" cy="153" r="2.2"/><circle cx="79" cy="143" r="1.8"/><circle cx="92" cy="160" r="1.5"/><circle cx="128" cy="135" r="2"/><circle cx="108" cy="94" r="2"/></g>
+ <path d="M100 139C95 135 78 124 85 115Q91 108 100 118Q109 108 115 115C122 124 105 135 100 139Z" fill="#fff5ea"/>
+ <use href="#fruit" transform="translate(61 46) rotate(31) scale(.8)"/>
+</g>
+<use href="#fruit" transform="translate(148 145) rotate(-24) scale(.99)"/>
+</svg>
