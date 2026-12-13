@@ -23,11 +23,30 @@ function notify(msg,sticky=false){
 const getDay=()=>state.days[date]||{plan:state.plan,checks:{}};
 const number=r=>Object.keys(r.checks).length;
 const energy=(p,n)=>p.kcal?' · '+Math.round(p.kcal*n/p.count)+' 千卡':'';
+// Today and history share HH:mm strings. Cup numbers need not match tap order.
+function schedule(plan,checks){
+ const times=Object.values(checks).map(time=>{
+  const [h,m]=time.split(':').map(Number);
+  return h*60+m;
+ });
+ let cursor=times.length?Math.max(...times)+plan.gap:plan.start;
+ return Array.from({length:plan.count},(_,i)=>{
+  if(checks[i])return checks[i];
+  const minutes=cursor;
+  cursor+=plan.gap;
+  return (minutes>=1440?'次日 ':'')+clock(minutes%1440);
+ });
+}
 function today(){
  const {plan:p,checks}=getDay(),n=Object.keys(checks).length, now=new Date();
  const slots=Array.from({length:p.count},(_,i)=>i);
+ const times=schedule(p,checks);
  const next=slots.find(i=>!checks[i]);
- const status=next===undefined?icon('tick')+'今日已完成':icon('clock')+'下一杯 '+clock(p.start+next*p.gap);
+ let hint='打卡后，从实际时间起每隔 '+p.gap+' 分钟安排一杯。';
+ if(n)hint='按最近一次打卡顺延 '+p.gap+' 分钟，点已喝可撤销。';
+ if(next===undefined)hint='再次轻点已喝的杯子，可撤销打卡。';
+ if(times.some(t=>t.startsWith('次日')))hint='跨日时间仅供参考，零点后按新一天的计划显示。';
+ const status=next===undefined?icon('tick')+'今日已完成':icon('clock')+'下一杯 '+times[next];
  return `<header><h1>奶昔时光</h1><button data-page="history">${title(now)}　周${'日一二三四五六'[now.getDay()]}${icon('right')}</button></header>
  <section class="hero" aria-live="polite"><img src="./shake.svg" alt="">
  <div class="kicker">今日已喝</div><div class="value"><b>${n*p.ml}</b> <span>/ ${p.ml*p.count} ml</span></div>
@@ -36,9 +55,9 @@ function today(){
  <div class="bar"><h2>分杯打卡</h2><div class="status" role="status">${status}</div></div>
  <div class="list">${slots.map(i=>`<button class="row ${checks[i]?'done':''}" data-cup="${i}" aria-pressed="${!!checks[i]}">
  <span class="tile">${icon('cup')}</span>
- <span><strong>${clock(p.start+i*p.gap)}</strong><small>第 ${i+1} 杯${checks[i]?' · '+checks[i]+' 已喝':''}</small></span>
+ <span><strong>${times[i]}</strong><small>第 ${i+1} 杯 · ${checks[i]?'已喝':i===next?'下一杯':'预计'}</small></span>
  <span class="amount">${p.ml} ml</span><span class="check">${checks[i]?icon('tick'):''}</span></button>`).join('')}</div>
- <p class="hint">${n?'再次轻点已喝的杯子，可撤销打卡':'轻点每杯打卡，未喝的奶昔请冷藏'}</p>`;
+ <p class="hint">${hint}</p>`;
 }
 function toggle(i){
  const now=new Date();
@@ -65,11 +84,12 @@ function plan(){
  const p=state.plan;
  return `<header><h1>分杯计划</h1><button id="reset">恢复默认</button></header>
  <form id="settings"><section class="card">
- <label class="line">第一杯时间<input required type="time" name="start" value="${clock(p.start)}"></label>
+ <label class="line">首杯计划时间<input required type="time" name="start" value="${clock(p.start)}"></label>
  <label class="line">每杯容量<span><input required type="number" inputmode="numeric" name="ml" min="1" max="999" value="${p.ml}"> ml</span></label>
  <label class="line">每天杯数<select name="count">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${p.count===i+1?'selected':''}>${i+1} 杯</option>`).join('')}</select></label>
  <label class="line">间隔时间<select name="gap">${[15,30,45,60,90,120,150,180].map(a=>`<option value="${a}" ${p.gap===a?'selected':''}>${a} 分钟</option>`).join('')}</select></label>
  <label class="line">整份热量<span><input type="number" inputmode="numeric" name="kcal" min="0" max="9999" placeholder="选填" value="${p.kcal||''}"> 千卡</span></label></section>
+ <p class="info">首杯时间仅用于预排。每次打卡后，剩余各杯会按设定间隔重新推算。</p>
  <p class="info">热量按全部杯数均分。请填冲好后整份的热量，包含用来冲泡的牛奶等配料。</p>
  <div class="preview" id="preview" aria-live="polite"></div><button class="primary" id="savePlan">保存计划</button>
  <p class="info">${state.days[date]?'今天已有打卡，新计划明天生效。撤销今天全部打卡后可提前使用。':'保存后从今天开始，过去的记录会保留。'}时间仅在应用内显示。</p>
@@ -83,7 +103,7 @@ function preview(){
  const p=readPlan(),end=p.start+(p.count-1)*p.gap;
  const valid=$('#settings').checkValidity()&&end<1440;
  $('#savePlan').disabled=!valid;
- $('#preview').innerHTML=valid?`<b>${clock(p.start)}${p.count>1?' – '+clock(end):''}　共 ${p.ml*p.count} ml</b>${p.count} 杯 × ${p.ml} ml${p.kcal?' · 每杯约 '+Math.round(p.kcal/p.count)+' 千卡':''}`:(end>=1440?'最后一杯会跨天，请提前开始或缩短间隔。':'请检查时间、容量和热量。');
+ $('#preview').innerHTML=valid?`<b>预排　${clock(p.start)}${p.count>1?' – '+clock(end):''}　共 ${p.ml*p.count} ml</b>${p.count} 杯 × ${p.ml} ml${p.kcal?' · 每杯约 '+Math.round(p.kcal/p.count)+' 千卡':''}`:(end>=1440?'最后一杯会跨天，请提前开始或缩短间隔。':'请检查时间、容量和热量。');
 }
 function render(){
  document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.page===active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
