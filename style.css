@@ -64,3 +64,28 @@ input,select{color:#9f284b;border:0;border-radius:10px;padding:9px 8px;backgroun
 #timeNote.error{color:var(--berry)}
 @media(max-width:385px){.cupLine .row{padding-inline:9px;gap:7px}.cupLine .tile{width:36px;height:38px}.editTime{font-size:13px;padding-inline:10px}.cupLine .amount{font-size:13px}}
 @media(max-width:345px){.cupLine .row{gap:6px;padding-inline:7px}.cupLine .tile{width:30px;height:34px}.row strong{font-size:17px}.cupLine .check{width:22px;height:22px}.cupLine .amount{font-size:12px}.editTime{padding-inline:8px}.cupLine .tile svg{width:23px}.cupLine small{font-size:11px}}
+.cupBar{margin:10px 0 5px;gap:6px}
+.cupBar .status{margin-left:auto}
+#alertButton{display:flex;align-items:center;gap:3px;min-height:44px;padding-inline:5px;color:var(--sub);font-size:13px;font-weight:600}
+#alertButton svg{width:18px}
+#alertButton.on{color:var(--berry)}
+#alertButton.on svg{fill:#ffdae0}
+#due:not([hidden]){display:flex;align-items:center;justify-content:space-between;background:#922443;color:white;margin:6px var(--pad) 0;padding:2px 14px;font-size:14px;border-radius:15px}
+#dismissDue{min-height:44px;font-weight:600}
+#alerts{width:min(92vw,375px);max-height:88dvh;color:var(--ink);border:0;border-radius:24px;padding:12px 21px;box-shadow:0 16px 80px #35162233}
+#alerts::backdrop{background:#32152555}
+#closeAlerts,#allowSystem{min-height:44px;color:var(--berry);font-size:15px;font-weight:600}
+#closeAlerts{min-width:44px}
+#allowSystem{border:1px solid var(--edge);border-radius:12px;width:100%}
+#alerts .line{min-height:48px;font-weight:600}
+#alerts .info{margin:4px 0 12px}
+#nextLabel,#siri{color:var(--berry);font-weight:600;font-size:15px;line-height:1.5}
+#nextLabel{background:var(--rose);padding:12px 14px;border-radius:13px;margin:6px 0}
+#siri,#exportEvent{margin-bottom:10px}
+#lockHelp{border-top:1px solid var(--edge)}
+#lockHelp h3{font-size:16px;margin:15px 0 8px}
+#enabled{appearance:none;background:#dfd6d8;width:48px;height:29px;border-radius:20px;padding:3px;cursor:pointer}
+#enabled:before{content:'';display:block;background:white;width:23px;height:23px;border-radius:50%;box-shadow:0 1px 3px #0002}
+#enabled:checked{background:var(--berry)}
+#enabled:checked:before{transform:translateX(19px)}
+@media(max-width:365px){.cupBar h2{font-size:16px}.cupBar .status{font-size:12px}#alertButton{padding-inline:2px}#due:not([hidden]){font-size:13px;padding-inline:10px}}

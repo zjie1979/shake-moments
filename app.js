@@ -51,13 +51,14 @@ function today(){
  if(n)hint='下一杯按最近喝的时间顺延 '+p.gap+' 分钟。';
  if(next===undefined)hint='再次轻点已喝的杯子，可撤销打卡。';
  if(times.some(t=>t.startsWith('次日')))hint='跨日时间仅供参考，零点后按新一天的计划显示。';
- const status=next===undefined?icon('tick')+'今日已完成':icon('clock')+'下一杯 '+times[next];
+ const status=next===undefined?icon('tick')+'今日已完成':'下一杯 '+times[next];
  return `<header><h1>奶昔时光</h1><button data-page="history">${title(now)}　周${'日一二三四五六'[now.getDay()]}${icon('right')}</button></header>
  <section class="hero" aria-live="polite"><img src="./shake.svg" alt="">
  <div class="kicker">今日已喝</div><div class="value"><b>${n*p.ml}</b> <span>/ ${p.ml*p.count} ml</span></div>
  <div class="track">${slots.map(i=>'<i class="'+(i<n?'filled':'')+'"></i>').join('')}</div>
  <div class="stats">${n} / ${p.count} 杯${energy(p,n)}</div></section>
- <div class="bar"><h2>分杯打卡</h2><div class="status" role="status">${status}</div></div>
+ <div class="bar cupBar"><h2>分杯打卡</h2><div class="status" role="status">${status}</div>
+ <button id="alertButton" aria-haspopup="dialog">${icon('bell')}<span>提醒</span></button></div>
  <div class="list">${slots.map(i=>`<div class="cupLine"><button class="row ${checks[i]?'done':''}" data-cup="${i}" aria-pressed="${!!checks[i]}">
  <span class="tile">${icon('cup')}</span>
  <span><strong>${times[i]}</strong><small>第 ${i+1} 杯 · ${checks[i]?'已喝':i===next?'下一杯':'预计'}</small></span>
@@ -165,7 +166,7 @@ function plan(){
  <p class="info">首杯时间仅用于预排。每次打卡后，剩余各杯会按设定间隔重新推算。</p>
  <p class="info">热量按全部杯数均分。请填冲好后整份的热量，包含用来冲泡的牛奶等配料。</p>
  <div class="preview" id="preview" aria-live="polite"></div><button class="primary" id="savePlan">保存计划</button>
- <p class="info">${state.days[date]?'今天已有打卡，新计划明天生效。撤销今天全部打卡后可提前使用。':'保存后从今天开始，过去的记录会保留。'}时间仅在应用内显示。</p>
+ <p class="info">${state.days[date]?'今天已有打卡，新计划明天生效。撤销今天全部打卡后可提前使用。':'保存后从今天开始，过去的记录会保留。'}在「今日」点铃铛可设置提醒。</p>
  <p class="info">记录只保存在本设备。请按包装说明分装冷藏，正常安排其他正餐。</p></form>`;
 }
 function readPlan(){
@@ -181,6 +182,8 @@ function preview(){
 function render(){
  document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.page===active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  app.innerHTML=({today,history,plan})[active]();
+ if(active==='today')$('#alertButton').onclick=openAlerts;
+ syncAlerts();
  if(active==='plan'){
   const form=$('#settings');form.oninput=preview;form.onchange=preview;preview();
   $('#reset').onclick=()=>{for(const [k,v] of Object.entries(baseline))form.elements[k].value=k==='start'?clock(v):v||'';preview()};
@@ -198,11 +201,119 @@ document.addEventListener('click',e=>{
 });
 function refresh(){
  if(date!==key()){date=key();selected=date;render();app.scrollTop=0}
+ else syncAlerts();
 }
 setInterval(refresh,15000);
 window.addEventListener('pageshow',refresh);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 window.addEventListener('storage',e=>{if(e.key===dbKey){if(editor.open){editor.close();notify('记录有变化，请重新选择')}load();render()}});
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+// Keep alert preferences independent of the workbench's cup records.
+const alertKey='shakeMoments.alerts.v1', alerts=$('#alerts');
+let prefs={}, alarmTimer, dueId, shownEvent;
+function readAlerts(){
+ try{prefs=JSON.parse(localStorage.getItem(alertKey))||{}}catch{prefs={}}
+}
+function saveAlerts(patch){
+ prefs={...prefs,...patch};
+ try{localStorage.setItem(alertKey,JSON.stringify(prefs))}
+ catch{$('#systemNote').textContent='设备存储不可用，提醒设置仅本次有效。'}
+}
+function nextCup(){
+ const {plan,checks}=getDay(),times=schedule(plan,checks);
+ const i=times.findIndex((_,j)=>!checks[j]);
+ if(i<0)return null;
+ const time=times[i],at=time.startsWith('次日')?null:new Date(date+'T'+time+':00');
+ return {id:date+'-'+i+'-'+time,i,time,at,label:'第 '+(i+1)+' 杯'};
+}
+function canNotify(){
+ return self===top && 'Notification' in window && 'serviceWorker' in navigator
+  && typeof Notification.requestPermission==='function'
+  && typeof ServiceWorkerRegistration!=='undefined' && 'showNotification' in ServiceWorkerRegistration.prototype;
+}
+function showOptions(cup,upcoming){
+ const enabled=!!prefs.enabled,allowed=canNotify()&&Notification.permission==='granted';
+ $('#enabled').checked=enabled;
+ $('#nextLabel').textContent=!cup?'今日已完成':!cup.at?'下一杯已跨天，明天按新计划提醒':
+  cup.label+' · '+cup.time+(upcoming?'':' 已到时间');
+ $('#allowSystem').hidden=!enabled||!canNotify()||Notification.permission==='denied';
+ $('#allowSystem').textContent=allowed&&prefs.system?'关闭系统通知':'同时开启系统通知';
+ $('#systemNote').textContent=!enabled?'':!canNotify()?'这里仅支持应用内提示。':
+  (allowed&&prefs.system?'系统通知已开启。':Notification.permission==='denied'?'系统通知未获允许。':'')+
+  '锁屏或退出后，网页计时可能暂停。';
+ $('#lockHelp').hidden=!upcoming;
+ shownEvent=upcoming?cup.id:null;
+ if(upcoming){
+  $('#siri').textContent='“今天 '+cup.time+' 提醒我喝'+cup.label+'奶昔。”';
+  $('#exportEvent').textContent='导出 '+cup.time+' 日历提醒';
+ }
+}
+function openAlerts(){
+ alerts.showModal();
+ refresh();
+}
+async function sendAlert(cup){
+ try{
+  const reg=await navigator.serviceWorker.getRegistration();
+  if(!reg||!prefs.system||!prefs.enabled||prefs.dismissed===cup.id||key()!==date||nextCup()?.id!==cup.id)return;
+  await reg.showNotification('奶昔时光',{body:cup.time+' · '+cup.label+'时间到了',tag:'shake-next',icon:'./icon-192.png'});
+ }catch{ /* The in-app alert remains available if the system blocks notifications. */ }
+}
+function syncAlerts(){
+ clearTimeout(alarmTimer);
+ const cup=nextCup(),now=Date.now(),upcoming=!!cup?.at&&cup.at>now;
+ const button=$('#alertButton');
+ if(button){
+  button.classList.toggle('on',!!prefs.enabled);
+  button.querySelector('span').textContent=prefs.enabled?'已开启':'提醒';
+  button.setAttribute('aria-label',prefs.enabled?'到点提醒已开启，点此设置':'设置到点提醒');
+ }
+ if(alerts.open)showOptions(cup,upcoming);
+ const due=prefs.enabled&&cup?.at&&!upcoming&&cup.id!==prefs.dismissed;
+ $('#due').hidden=!due;
+ dueId=due?cup.id:null;
+ if(due){
+  const text=cup.time+' · '+cup.label+'时间到了';
+  if($('#dueText').textContent!==text)$('#dueText').textContent=text;
+  if(prefs.system&&now-cup.at<60000&&prefs.sent!==cup.id&&canNotify()&&Notification.permission==='granted'){
+   saveAlerts({sent:cup.id});
+   sendAlert(cup);
+  }
+ }
+ if(upcoming&&(prefs.enabled||alerts.open))alarmTimer=setTimeout(refresh,cup.at-now);
+}
+$('#dismissDue').onclick=()=>{saveAlerts({dismissed:dueId});syncAlerts()};
+$('#closeAlerts').onclick=()=>alerts.close();
+$('#enabled').onchange=e=>{saveAlerts({enabled:e.target.checked});refresh()};
+$('#allowSystem').onclick=async()=>{
+ try{
+  const granted=Notification.permission==='granted';
+  const system=granted?!prefs.system:(await Notification.requestPermission())==='granted';
+  saveAlerts({system});
+  refresh();
+ }
+ catch{$('#systemNote').textContent='无法申请系统通知，应用内提醒仍有效。'}
+};
+window.addEventListener('storage',e=>{if(e.key===alertKey){readAlerts();refresh()}});
+// One calendar event only. A downloaded event cannot be rescheduled by this page.
+function calendarTime(d){return d.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'}
+$('#exportEvent').onclick=()=>{
+ const cup=nextCup();
+ if(key()!==date||!cup?.at||cup.id!==shownEvent||cup.at<=Date.now()){refresh();return}
+ const name='奶昔时光 · '+cup.label;
+ const content=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Shake Moments//Cup Alert//ZH',
+  'BEGIN:VEVENT','UID:'+calendarTime(cup.at)+'-cup'+cup.i+'@shake-moments.local',
+  'DTSTAMP:'+calendarTime(new Date()),'DTSTART:'+calendarTime(cup.at),
+  'DTEND:'+calendarTime(new Date(+cup.at+300000)),'SUMMARY:'+name,'TRANSP:TRANSPARENT',
+  'BEGIN:VALARM','TRIGGER:PT0S','ACTION:DISPLAY','DESCRIPTION:'+name,
+  'END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([content],{type:'text/calendar;charset=utf-8'}));
+ a.download='奶昔时光-'+date+'-'+cup.time.replace(':','')+'.ics';
+ document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+};
+readAlerts();
+
 load();render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>notify('离线资源未就绪，请联网后重新打开'));
