@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="icon" href="./icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./style.css">
-<script defer src="./app.js?v=20261213b"></script>
+<link rel="stylesheet" href="./style.css?v=20261213c">
+<script defer src="./app.js?v=20261213c"></script>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -25,5 +25,15 @@
 </defs></svg>
 <div id="shell"><main id="app"></main>
 <nav aria-label="主导航"><button data-page="today"><svg><use href="#cup"/></svg>今日</button><button data-page="history"><svg><use href="#cal"/></svg>记录</button><button data-page="plan"><svg><use href="#tune"/></svg>计划</button></nav></div>
+<dialog id="editor" aria-labelledby="editorTitle">
+ <form id="timeForm" novalidate>
+  <div class="between"><h2 id="editorTitle"></h2><button type="button" id="cancelEdit" autofocus>取消</button></div>
+  <p id="cupInfo"></p>
+  <label class="line">实际喝的时间<input type="time" required step="60" id="actualTime" aria-describedby="timeNote"></label>
+  <p id="timeNote" aria-live="polite"></p>
+  <button class="primary" id="saveTime" type="submit">保存</button>
+  <button type="button" id="removeCup">撤销这一杯</button>
+ </form>
+</dialog>
 <div id="toast" role="status" hidden></div>
 </body></html>

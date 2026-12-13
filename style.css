@@ -42,3 +42,25 @@ input,select{color:#9f284b;border:0;border-radius:10px;padding:9px 8px;backgroun
 @media(max-width:365px){.row{gap:8px;padding:7px 10px}.row .tile{width:36px;height:36px}.amount{font-size:13px}.hero img{width:40%}.hero{padding-left:15px}.value{font-size:13px}.stats{font-size:13px}.line{font-size:14px}.card{padding-inline:12px}}
 @media(prefers-reduced-motion:no-preference){.check,.row,.track i{transition:background .18s,transform .18s}.done .check{animation:pop .22s ease-out}@keyframes pop{50%{transform:scale(1.13)}}}
 @media(max-height:610px){header{padding:4px 0}.hero{padding:11px 15px}.value{margin:2px 0 5px}.value b{font-size:31px}.stats{margin-top:5px}.bar{margin:6px 0 4px}.list{gap:5px}.row{min-height:53px;padding-block:4px}.row strong{font-size:18px}.hint{margin-top:6px}main{padding-bottom:4px}}
+.cupLine{display:flex;align-items:center;background:#fff;border:1px solid var(--edge);border-radius:19px}
+.cupLine:has(.done){background:#fff2f1;border-color:#f7d5d9}
+.cupLine .row{flex:1;border:0;box-shadow:none;padding-inline:12px;gap:10px}
+.cupLine .amount{font-weight:500;font-size:14px}
+.cupLine .check{width:25px;height:25px}
+.editTime{min-height:44px;flex:none;padding:0 13px;font-size:14px;font-weight:600;color:var(--berry)}
+.cupLine .editTime{border-left:1px solid var(--edge)}
+.historyList .summary{padding:4px 0}
+.summary span{min-width:50px;text-align:center}
+.summary .editTime{padding:0 2px}
+#editor{width:min(92vw,375px);color:var(--ink);border:0;border-radius:24px;padding:14px 21px 18px;box-shadow:0 16px 80px #35162233}
+#editor::backdrop{background:#32152555}
+#cancelEdit,#removeCup{min-height:44px;font-size:15px;color:var(--berry)}
+#cancelEdit{min-width:44px}
+#removeCup{width:100%;margin-top:6px}
+#cupInfo{color:var(--sub);font-size:14px;margin:0 0 17px}
+#editor .line{border-block:1px solid var(--edge);min-height:76px;font-size:16px;font-weight:600}
+#actualTime{font-size:18px;max-width:52%;min-height:46px}
+#timeNote{color:var(--sub);font-size:14px;margin:14px 0;line-height:1.55}
+#timeNote.error{color:var(--berry)}
+@media(max-width:385px){.cupLine .row{padding-inline:9px;gap:7px}.cupLine .tile{width:36px;height:38px}.editTime{font-size:13px;padding-inline:10px}.cupLine .amount{font-size:13px}}
+@media(max-width:345px){.cupLine .row{gap:6px;padding-inline:7px}.cupLine .tile{width:30px;height:34px}.row strong{font-size:17px}.cupLine .check{width:22px;height:22px}.cupLine .amount{font-size:12px}.editTime{padding-inline:8px}.cupLine .tile svg{width:23px}.cupLine small{font-size:11px}}
