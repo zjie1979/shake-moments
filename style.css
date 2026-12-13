@@ -89,3 +89,12 @@ input,select{color:#9f284b;border:0;border-radius:10px;padding:9px 8px;backgroun
 #enabled:checked{background:var(--berry)}
 #enabled:checked:before{transform:translateX(19px)}
 @media(max-width:365px){.cupBar h2{font-size:16px}.cupBar .status{font-size:12px}#alertButton{padding-inline:2px}#due:not([hidden]){font-size:13px;padding-inline:10px}}
+#cloudBox{border-top:1px solid var(--edge)}
+#cloudBox h3{font-size:16px;margin:13px 0 7px}
+#cloudBox button{margin-bottom:6px}
+#cloudBox .secondary,#trial,#retryPush{background:var(--rose);color:var(--berry);border-radius:14px;font-weight:600;width:100%;font-size:15px;min-height:44px}
+#trial,#retryPush{background:none}
+#cloudBox button:disabled{opacity:.65}
+#lockHelp summary{cursor:pointer;padding:13px 0;color:var(--berry);font-size:14px}
+#pushState{font-size:12px;line-height:1.6;margin:0 0 9px;color:#467661}
+#pushState.warn,#cloudMessage.warn{color:var(--berry)}

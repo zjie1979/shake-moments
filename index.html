@@ -11,8 +11,9 @@
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="icon" href="./icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./style.css?v=20261213d">
-<script defer src="./app.js?v=20261213d"></script>
+<link rel="stylesheet" href="./style.css?v=20261213e">
+<script defer src="./push.js?v=20261213e"></script>
+<script defer src="./app.js?v=20261213e"></script>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -45,13 +46,21 @@
  <p class="info">打开奶昔时光时，到点会出现提示。补打卡、改时间或撤销后，提醒会自动调整。</p>
  <button id="allowSystem" hidden>同时开启系统通知</button>
  <p id="systemNote" class="info" role="status"></p>
- <section id="lockHelp">
-  <h3>锁屏时也想收到提醒？</h3>
+ <section id="cloudBox">
+  <h3>锁屏自动提醒</h3>
+  <p class="info" id="cloudMessage" role="status"></p>
+  <button id="cloudSwitch" class="primary">开启锁屏提醒</button>
+  <button id="trial" hidden>15 秒后测试提醒</button>
+  <button id="retryPush" hidden>重新同步</button>
+  <p class="info">开启后，Cloudflare 仅接收推送订阅、随机设备标识、同步版本和下一杯时间。打卡后自动更新，无需添加日历。</p>
+ </section>
+ <details id="lockHelp"><summary>其他方式 · Siri 或日历</summary>
+
   <p class="info">可以对 Siri 说</p><p id="siri"></p>
   <p class="info">或导出日历文件，打开后点「添加」，确认提醒为「日程开始时」，并允许日历通知。</p>
   <button class="primary" id="exportEvent"></button>
   <p class="info">只设置这一杯。时间变了，请在日历或提醒事项里修改或删除原提醒。</p>
- </section>
+ </details>
 </dialog>
 <div id="toast" role="status" hidden></div>
 </body></html>

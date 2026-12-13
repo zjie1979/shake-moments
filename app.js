@@ -59,7 +59,7 @@ function today(){
  <div class="stats">${n} / ${p.count} 杯${energy(p,n)}</div></section>
  <div class="bar cupBar"><h2>分杯打卡</h2><div class="status" role="status">${status}</div>
  <button id="alertButton" aria-haspopup="dialog">${icon('bell')}<span>提醒</span></button></div>
- <div class="list">${slots.map(i=>`<div class="cupLine"><button class="row ${checks[i]?'done':''}" data-cup="${i}" aria-pressed="${!!checks[i]}">
+ <p id="pushState" role="status" hidden></p><div class="list">${slots.map(i=>`<div class="cupLine"><button class="row ${checks[i]?'done':''}" data-cup="${i}" aria-pressed="${!!checks[i]}">
  <span class="tile">${icon('cup')}</span>
  <span><strong>${times[i]}</strong><small>第 ${i+1} 杯 · ${checks[i]?'已喝':i===next?'下一杯':'预计'}</small></span>
  <span class="amount">${p.ml} ml</span><span class="check">${checks[i]?icon('tick'):''}</span></button>${editButton(i,checks[i])}</div>`).join('')}</div>
@@ -234,11 +234,11 @@ function canNotify(){
 function showOptions(cup,upcoming){
  const enabled=!!prefs.enabled,allowed=canNotify()&&Notification.permission==='granted';
  $('#enabled').checked=enabled;
- $('#nextLabel').textContent=!cup?'今日已完成':!cup.at?'下一杯已跨天，明天按新计划提醒':
+ $('#nextLabel').textContent=!cup?'今日已完成':!cup.at?'下一杯已跨天，明天打开后按新计划提醒':
   cup.label+' · '+cup.time+(upcoming?'':' 已到时间');
- $('#allowSystem').hidden=!enabled||!canNotify()||Notification.permission==='denied';
+ $('#allowSystem').hidden=pushController.available()||pushController.active()||!enabled||!canNotify()||Notification.permission==='denied';
  $('#allowSystem').textContent=allowed&&prefs.system?'关闭系统通知':'同时开启系统通知';
- $('#systemNote').textContent=!enabled?'':!canNotify()?'这里仅支持应用内提示。':
+ $('#systemNote').textContent=pushController.active()||pushController.available()||!enabled?'':!canNotify()?'这里仅支持应用内提示。':
   (allowed&&prefs.system?'系统通知已开启。':Notification.permission==='denied'?'系统通知未获允许。':'')+
   '锁屏或退出后，网页计时可能暂停。';
  $('#lockHelp').hidden=!upcoming;
@@ -269,13 +269,14 @@ function syncAlerts(){
   button.setAttribute('aria-label',prefs.enabled?'到点提醒已开启，点此设置':'设置到点提醒');
  }
  if(alerts.open)showOptions(cup,upcoming);
+ pushController.update(cup);
  const due=prefs.enabled&&cup?.at&&!upcoming&&cup.id!==prefs.dismissed;
  $('#due').hidden=!due;
  dueId=due?cup.id:null;
  if(due){
   const text=cup.time+' · '+cup.label+'时间到了';
   if($('#dueText').textContent!==text)$('#dueText').textContent=text;
-  if(prefs.system&&now-cup.at<60000&&prefs.sent!==cup.id&&canNotify()&&Notification.permission==='granted'){
+  if(!pushController.active()&&prefs.system&&now-cup.at<60000&&prefs.sent!==cup.id&&canNotify()&&Notification.permission==='granted'){
    saveAlerts({sent:cup.id});
    sendAlert(cup);
   }
@@ -314,6 +315,6 @@ $('#exportEvent').onclick=()=>{
  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 };
 readAlerts();
-
+pushController.init();
 load();render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>notify('离线资源未就绪，请联网后重新打开'));
